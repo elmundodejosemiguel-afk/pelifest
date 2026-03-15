@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PELISFEST | Versión Total Neón</title>
+    <title>PELISFEST | Versión Total Neón Restaurada</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -115,6 +115,8 @@
         video { width: 100%; border-radius: 12px; background: #000; margin-bottom: 15px; border: 1px solid var(--accent-cyan); }
 
         .comment-box { background: rgba(188, 19, 254, 0.1); padding: 10px; border-radius: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; border-left: 3px solid var(--accent-magenta); }
+        .btn-del-com { background:none; border:none; color:#ff4444; cursor:pointer; font-weight:bold; }
+        
         .spinner { border: 4px solid rgba(0, 242, 255, 0.1); border-left-color: var(--accent-cyan); width: 40px; height: 40px; border-radius: 50%; animation: spin 1s linear infinite; box-shadow: 0 0 10px var(--accent-cyan); }
         @keyframes spin { 100% { transform: rotate(360deg); } }
         #loadingOverlay { background: rgba(5,1,16,0.9); display: none; flex-direction: column; align-items: center; justify-content: center; position: fixed; top:0; left:0; width:100%; height:100%; z-index:3000; }
@@ -193,39 +195,48 @@
     let filtro = 'all';
 
     const request = indexedDB.open("PELISFEST_DATABASE_V10", 1);
+    
     request.onupgradeneeded = e => {
         db = e.target.result;
-        db.createObjectStore("peliculas", { keyPath: "id", autoIncrement: true });
+        if (!db.objectStoreNames.contains("peliculas")) {
+            db.createObjectStore("peliculas", { keyPath: "id", autoIncrement: true });
+        }
     };
-    request.onsuccess = e => { db = e.target.result; render(); };
+
+    request.onsuccess = e => { 
+        db = e.target.result; 
+        render(); 
+    };
 
     async function render() {
         if(!db) return;
         const grid = document.getElementById('movieGrid');
         const search = document.getElementById('searchInput').value.toLowerCase();
         const tx = db.transaction("peliculas", "readonly");
-        const todas = await new Promise(res => tx.objectStore("peliculas").getAll().onsuccess = e => res(e.target.result));
+        const store = tx.objectStore("peliculas");
 
-        let lista = todas;
-        if(filtro !== 'all') lista = todas.filter(p => p.g.toUpperCase() === filtro);
-        if(search) lista = lista.filter(p => p.t.toLowerCase().includes(search));
+        store.getAll().onsuccess = e => {
+            const todas = e.target.result;
+            let lista = todas;
+            
+            if(filtro !== 'all') lista = todas.filter(p => p.g.toUpperCase() === filtro);
+            if(search) lista = lista.filter(p => p.t.toLowerCase().includes(search));
 
-        grid.innerHTML = "";
-        lista.forEach(p => {
-            const card = document.createElement('div');
-            card.className = 'movie-card';
-            card.onclick = (e) => { if(e.target.tagName !== 'BUTTON') openPlayer(p.id); };
-            card.innerHTML = `
-                <div class="card-btns">
-                    <button class="btn-circle" onclick="delPeli(event, ${p.id})" style="color:#ff4444">✖</button>
-                </div>
-                <img src="${p.i}">
-                <div style="pointer-events:none;">
-                    <h3>${p.t}</h3>
-                </div>`;
-            grid.appendChild(card);
-        });
-        updateChips(todas);
+            grid.innerHTML = "";
+            lista.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'movie-card';
+                card.onclick = (ev) => { if(ev.target.tagName !== 'BUTTON') openPlayer(p.id); };
+                card.innerHTML = `
+                    <div class="card-btns">
+                        <button class="btn-circle" onclick="delPeli(event, ${p.id})">✖</button>
+                    </div>
+                    <img src="${p.i}">
+                    <h3>${p.t}</h3>`;
+                grid.appendChild(card);
+            });
+            updateChips(todas);
+        };
     }
 
     function updateChips(todas) {
@@ -254,7 +265,6 @@
             const tx = db.transaction("peliculas", "readwrite");
             tx.objectStore("peliculas").add(nuevaPeli);
             tx.oncomplete = () => { location.reload(); };
-            tx.onerror = () => { alert("Error"); document.getElementById('loadingOverlay').style.display = 'none'; };
         };
     };
 
@@ -270,12 +280,12 @@
             
             const video = document.getElementById('mainVideo');
             const savedTime = localStorage.getItem(`peli_time_${id}`);
-            if(savedTime) { video.currentTime = parseFloat(savedTime); }
+            if(savedTime) video.currentTime = parseFloat(savedTime);
             video.ontimeupdate = () => { localStorage.setItem(`peli_time_${id}`, video.currentTime); };
 
             document.getElementById('downloadBtn').href = vUrl;
             document.getElementById('downloadBtn').download = p.t + ".mp4";
-            drawComments(p.c);
+            drawComments(p.c || []);
             document.getElementById('playModal').style.display = 'block';
         };
     }
@@ -295,6 +305,7 @@
         const store = tx.objectStore("peliculas");
         store.get(currentId).onsuccess = e => {
             const p = e.target.result;
+            if(!p.c) p.c = [];
             p.c.push(inp.value);
             store.put(p).onsuccess = () => { drawComments(p.c); inp.value = ""; };
         };
@@ -328,3 +339,5 @@
 </script>
 </body>
 </html>
+    
+   
