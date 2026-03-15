@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PELISFEST | Versión Total Neón</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #050110; 
+            --accent-cyan: #00f2ff;
+            --accent-magenta: #ff00ff;
+            --accent-purple: #bc13fe;
+            --card-bg: #0d0628;
+            --neon-shadow: 0 0 10px var(--accent-cyan), 0 0 20px rgba(0, 210, 255, 0.5);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        
+        html { 
+            height: 100%; 
+            border: 4px solid transparent; 
+            animation: neonPageRGB 6s linear infinite; 
+            background-color: var(--primary-bg);
+        }
+        @keyframes neonPageRGB {
+            0%, 100% { border-color: #ff00ff; box-shadow: inset 0 0 15px #ff00ff, 0 0 15px #ff00ff; }
+            33% { border-color: #00f2ff; box-shadow: inset 0 0 15px #00f2ff, 0 0 15px #00f2ff; }
+            66% { border-color: #bc13fe; box-shadow: inset 0 0 15px #bc13fe, 0 0 15px #bc13fe; }
+        }
+
+        body { background-color: var(--primary-bg); color: white; min-height: 100vh; padding-bottom: 50px; overflow-x: hidden; }
+
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 8%; background: rgba(5, 1, 16, 0.9);
+            position: fixed; width: 100%; z-index: 1000; 
+            border-bottom: 2px solid var(--accent-cyan);
+            box-shadow: 0 0 15px var(--accent-cyan);
+            backdrop-filter: blur(10px);
+        }
+        .logo { font-size: 1.8rem; font-weight: 700; color: var(--accent-cyan); cursor: pointer; text-shadow: var(--neon-shadow); }
+
+        .btn-main { 
+            background: var(--accent-cyan); color: black; border: none; padding: 10px 20px; border-radius: 8px; 
+            font-weight: 700; cursor: pointer; transition: 0.3s; text-decoration: none; 
+            box-shadow: 0 0 10px var(--accent-cyan);
+        }
+        .btn-main:hover { transform: scale(1.05); box-shadow: 0 0 25px var(--accent-cyan), 0 0 40px var(--accent-cyan); }
+        
+        .btn-outline { 
+            background: transparent; color: white; border: 1px solid var(--accent-magenta); padding: 10px 20px; 
+            border-radius: 8px; font-weight: 400; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 0 5px var(--accent-magenta);
+        }
+        .btn-outline:hover { background: var(--accent-magenta); color: white; box-shadow: 0 0 20px var(--accent-magenta); }
+
+        .hero {
+            min-height: 70vh; 
+            background: linear-gradient(to bottom, rgba(5,1,16,0.5), rgba(5,1,16,1)), 
+                        url('https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=1600&q=80');
+            background-size: cover; 
+            background-position: center; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center;
+            text-align: center;
+            padding: 100px 8% 40px;
+        }
+
+        .hero h1 { font-size: 2.8rem; margin-bottom: 20px; text-shadow: 0 0 20px var(--accent-cyan); line-height: 1.2; }
+        .hero .description { font-size: 1rem; color: #ccc; max-width: 800px; line-height: 1.6; margin-bottom: 30px; }
+        .hero .highlight { color: var(--accent-magenta); font-weight: bold; text-shadow: 0 0 10px var(--accent-magenta); }
+
+        .search-container { width: 100%; max-width: 600px; margin-top: 20px; }
+        .search-container input { 
+            width: 100%; padding: 18px 30px; border-radius: 50px; 
+            border: 2px solid var(--accent-cyan); background: rgba(0,0,0,0.85); 
+            color: white; outline: none; font-size: 1.1rem; transition: 0.3s;
+            box-shadow: inset 0 0 10px var(--accent-cyan);
+        }
+        .search-container input:focus { border-color: var(--accent-magenta); box-shadow: 0 0 20px var(--accent-magenta), inset 0 0 10px var(--accent-magenta); }
+
+        .filter-bar { display: flex; gap: 12px; padding: 30px 8% 20px; overflow-x: auto; scrollbar-width: none; justify-content: center; flex-wrap: wrap; }
+        .chip { 
+            padding: 8px 20px; background: #0d0628; border: 1px solid var(--accent-purple); border-radius: 20px; 
+            cursor: pointer; font-size: 0.85rem; transition: 0.3s; color: var(--accent-purple); 
+        }
+        .chip:hover { box-shadow: 0 0 15px var(--accent-purple); color: white; }
+        .chip.active { background: var(--accent-purple); color: white; font-weight: 700; box-shadow: 0 0 20px var(--accent-purple); border-color: white; }
+
+        .movie-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 25px; padding: 0 8%; }
+        .movie-card { 
+            background: var(--card-bg); border-radius: 15px; overflow: hidden; border: 1px solid #1f1152; 
+            cursor: pointer; position: relative; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+        .movie-card:hover { transform: scale(1.08); border-color: var(--accent-cyan); box-shadow: 0 0 25px var(--accent-cyan); z-index: 10; }
+        .movie-card img { width: 100%; height: 280px; object-fit: cover; pointer-events: none; }
+        .movie-card h3 { color: var(--accent-cyan); padding: 15px; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .card-btns { position: absolute; top: 10px; right: 10px; display: flex; gap: 5px; z-index: 20; }
+        .btn-circle { background: rgba(0,0,0,0.8); border: 1px solid #ff4444; color: #ff4444; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px); transition: 0.3s; }
+        .btn-circle:hover { background: #ff4444; color: white; box-shadow: 0 0 15px #ff4444; }
+
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); overflow-y: auto; }
+        .modal-content { 
+            background: var(--card-bg); margin: 3% auto; padding: 25px; border-radius: 20px; 
+            width: 95%; max-width: 850px; border: 2px solid var(--accent-cyan); 
+            box-shadow: 0 0 30px var(--accent-cyan);
+        }
+        
+        input[type="text"], textarea, input[type="file"] { width: 100%; padding: 12px; margin-bottom: 15px; background:#050210; color:white; border:1px solid var(--accent-purple); border-radius: 8px; outline: none; }
+        video { width: 100%; border-radius: 12px; background: #000; margin-bottom: 15px; border: 1px solid var(--accent-cyan); }
+
+        .comment-box { background: rgba(188, 19, 254, 0.1); padding: 10px; border-radius: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; border-left: 3px solid var(--accent-magenta); }
+        .spinner { border: 4px solid rgba(0, 242, 255, 0.1); border-left-color: var(--accent-cyan); width: 40px; height: 40px; border-radius: 50%; animation: spin 1s linear infinite; box-shadow: 0 0 10px var(--accent-cyan); }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        #loadingOverlay { background: rgba(5,1,16,0.9); display: none; flex-direction: column; align-items: center; justify-content: center; position: fixed; top:0; left:0; width:100%; height:100%; z-index:3000; }
+    </style>
+</head>
+<body>
+
+<div id="loadingOverlay"><div class="spinner"></div><h2 style="margin-top:20px; color: var(--accent-cyan);">PROCESANDO...</h2></div>
+
+<nav>
+    <div class="logo" onclick="location.reload()">PELISFEST</div>
+    <div style="display: flex; gap: 10px;">
+        <button class="btn-outline" onclick="location.reload()">🏠 INICIO</button>
+        <button class="btn-main" onclick="document.getElementById('upModal').style.display='block'">+ PUBLICAR</button>
+    </div>
+</nav>
+
+<section class="hero">
+    <h1>Todas las películas de <span style="color:var(--accent-cyan)">PeliFest Online Gratis</span></h1>
+    <div class="description">
+        <p>PeliFest se destaca entre los muchos servicios gratuitos de películas y programas de televisión en línea porque tiene las siguientes características clave:</p>
+        <p style="margin-top: 10px;">Cuenta con una <span class="highlight">amplia variedad de películas y series de televisión</span>. Desde éxitos de taquilla de Hollywood hasta clásicos independientes, películas extranjeras e incluso documentales, ¡hay algo para todos los gustos!</p>
+        <p style="margin-top: 15px; font-weight: bold; color: var(--accent-cyan);">Películas y series online: Navega sin dificultad</p>
+        <p>Aquí se ofrece un diseño óptimo y amigable con el usuario. La interfaz de la plataforma es simple e intuitiva, y puedes encontrar fácilmente películas.</p>
+    </div>
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="¿Qué quieres ver hoy?" oninput="render()">
+    </div>
+</section>
+
+<div class="filter-bar" id="filterBar"></div>
+<div id="movieGrid" class="movie-grid"></div>
+
+<div id="upModal" class="modal">
+    <div class="modal-content">
+        <h2 style="color:var(--accent-cyan); margin-bottom:20px; text-shadow: 0 0 10px var(--accent-cyan);">Subir Nueva Película</h2>
+        <form id="peliForm">
+            <input type="text" id="tit" placeholder="Título de la película" required>
+            <input type="text" id="gen" placeholder="Género (Acción, Terror...)" required>
+            <textarea id="des" placeholder="Sinopsis breve..." rows="2" required></textarea>
+            <label style="color: var(--accent-magenta)">Archivo de Video:</label>
+            <input type="file" id="vid" accept="video/*" required>
+            <label style="color: var(--accent-magenta)">Imagen de Portada:</label>
+            <input type="file" id="img" accept="image/*" required>
+            <button type="submit" class="btn-main" style="width:100%; padding:15px; margin-top:10px;">PUBLICAR AHORA</button>
+            <button type="button" class="btn-main" style="background:#333; color:white; width:100%; margin-top:10px;" onclick="document.getElementById('upModal').style.display='none'">CANCELAR</button>
+        </form>
+    </div>
+</div>
+
+<div id="playModal" class="modal">
+    <div class="modal-content">
+        <h2 id="pTit" style="color:var(--accent-cyan); margin-bottom:10px; text-shadow: 0 0 10px var(--accent-cyan);"></h2>
+        <div id="videoContainer"></div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+            <p id="pDes" style="color:#aaa; max-width: 70%;"></p>
+            <div style="display:flex; gap:10px;">
+                <a id="downloadBtn" href="#" download="" class="btn-main" style="background:#2ecc71; box-shadow: 0 0 10px #2ecc71;">⬇️</a>
+                <button class="btn-main" style="background:#ff4444; color:white; box-shadow: 0 0 10px #ff4444;" onclick="closePlayer()">CERRAR</button>
+            </div>
+        </div>
+        <div style="border-top: 1px solid #1f1152; padding-top: 15px;">
+            <h3 style="color: var(--accent-purple)">Reseñas de la comunidad:</h3>
+            <div id="commentsList" style="margin: 15px 0; max-height: 150px; overflow-y: auto;"></div>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="commentInput" placeholder="Escribe tu opinión..." onkeypress="if(event.key==='Enter') addComment()">
+                <button class="btn-main" onclick="addComment()">ENVIAR</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let db;
+    let currentId = null;
+    let filtro = 'all';
+
+    const request = indexedDB.open("PELISFEST_DATABASE_V10", 1);
+    request.onupgradeneeded = e => {
+        db = e.target.result;
+        db.createObjectStore("peliculas", { keyPath: "id", autoIncrement: true });
+    };
+    request.onsuccess = e => { db = e.target.result; render(); };
+
+    async function render() {
+        if(!db) return;
+        const grid = document.getElementById('movieGrid');
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        const tx = db.transaction("peliculas", "readonly");
+        const todas = await new Promise(res => tx.objectStore("peliculas").getAll().onsuccess = e => res(e.target.result));
+
+        let lista = todas;
+        if(filtro !== 'all') lista = todas.filter(p => p.g.toUpperCase() === filtro);
+        if(search) lista = lista.filter(p => p.t.toLowerCase().includes(search));
+
+        grid.innerHTML = "";
+        lista.forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'movie-card';
+            card.onclick = (e) => { if(e.target.tagName !== 'BUTTON') openPlayer(p.id); };
+            card.innerHTML = `
+                <div class="card-btns">
+                    <button class="btn-circle" onclick="delPeli(event, ${p.id})" style="color:#ff4444">✖</button>
+                </div>
+                <img src="${p.i}">
+                <div style="pointer-events:none;">
+                    <h3>${p.t}</h3>
+                </div>`;
+            grid.appendChild(card);
+        });
+        updateChips(todas);
+    }
+
+    function updateChips(todas) {
+        const bar = document.getElementById('filterBar');
+        const gens = [...new Set(todas.map(p => p.g.toUpperCase()))];
+        bar.innerHTML = `<div class="chip ${filtro==='all'?'active':''}" onclick="setF('all')">Todo</div>`;
+        gens.forEach(g => {
+            bar.innerHTML += `<div class="chip ${filtro===g?'active':''}" onclick="setF('${g}')">${g}</div>`;
+        });
+    }
+
+    document.getElementById('peliForm').onsubmit = function(e) {
+        e.preventDefault();
+        document.getElementById('loadingOverlay').style.display = 'flex';
+        const reader = new FileReader();
+        reader.readAsDataURL(document.getElementById('img').files[0]);
+        reader.onload = () => {
+            const nuevaPeli = {
+                t: document.getElementById('tit').value,
+                g: document.getElementById('gen').value,
+                d: document.getElementById('des').value,
+                v: document.getElementById('vid').files[0],
+                i: reader.result,
+                c: []
+            };
+            const tx = db.transaction("peliculas", "readwrite");
+            tx.objectStore("peliculas").add(nuevaPeli);
+            tx.oncomplete = () => { location.reload(); };
+            tx.onerror = () => { alert("Error"); document.getElementById('loadingOverlay').style.display = 'none'; };
+        };
+    };
+
+    function openPlayer(id) {
+        currentId = id;
+        const tx = db.transaction("peliculas", "readonly");
+        tx.objectStore("peliculas").get(id).onsuccess = e => {
+            const p = e.target.result;
+            const vUrl = URL.createObjectURL(p.v);
+            document.getElementById('pTit').innerText = p.t;
+            document.getElementById('pDes').innerText = p.d;
+            document.getElementById('videoContainer').innerHTML = `<video id="mainVideo" controls autoplay src="${vUrl}"></video>`;
+            
+            const video = document.getElementById('mainVideo');
+            const savedTime = localStorage.getItem(`peli_time_${id}`);
+            if(savedTime) { video.currentTime = parseFloat(savedTime); }
+            video.ontimeupdate = () => { localStorage.setItem(`peli_time_${id}`, video.currentTime); };
+
+            document.getElementById('downloadBtn').href = vUrl;
+            document.getElementById('downloadBtn').download = p.t + ".mp4";
+            drawComments(p.c);
+            document.getElementById('playModal').style.display = 'block';
+        };
+    }
+
+    function drawComments(comments) {
+        const list = document.getElementById('commentsList');
+        list.innerHTML = comments.length ? "" : "<p style='color:#555'>Sé el primero en comentar...</p>";
+        comments.forEach((c, i) => {
+            list.innerHTML += `<div class="comment-box"><span>${c}</span><button class="btn-del-com" onclick="delCom(${i})">✖</button></div>`;
+        });
+    }
+
+    function addComment() {
+        const inp = document.getElementById('commentInput');
+        if(!inp.value.trim()) return;
+        const tx = db.transaction("peliculas", "readwrite");
+        const store = tx.objectStore("peliculas");
+        store.get(currentId).onsuccess = e => {
+            const p = e.target.result;
+            p.c.push(inp.value);
+            store.put(p).onsuccess = () => { drawComments(p.c); inp.value = ""; };
+        };
+    }
+
+    function delCom(idx) {
+        const tx = db.transaction("peliculas", "readwrite");
+        const store = tx.objectStore("peliculas");
+        store.get(currentId).onsuccess = e => {
+            const p = e.target.result;
+            p.c.splice(idx, 1);
+            store.put(p).onsuccess = () => drawComments(p.c);
+        };
+    }
+
+    function delPeli(e, id) {
+        e.stopPropagation();
+        if(confirm("¿Seguro que quieres eliminar esta película?")) {
+            localStorage.removeItem(`peli_time_${id}`);
+            db.transaction("peliculas", "readwrite").objectStore("peliculas").delete(id).onsuccess = () => render();
+        }
+    }
+
+    function setF(g) { filtro = g; render(); }
+    
+    function closePlayer() { 
+        const v = document.getElementById('mainVideo');
+        if(v) { URL.revokeObjectURL(v.src); v.pause(); }
+        document.getElementById('playModal').style.display = 'none'; 
+    }
+</script>
+</body>
+</html>
